@@ -66,7 +66,7 @@ python app.py
 
 API will run at:
 
-http://127.0.0.1:5000
+https://sql-project-ym0z.onrender.com
 
 For local development only, set `FLASK_DEBUG=1` to enable Flask debug mode.
 
@@ -131,8 +131,7 @@ GET /
 
 The Flask app serves a responsive movie discovery UI at the API root:
 
-1. Start the app with `python app.py`.
-2. Open [http://127.0.0.1:5000](http://127.0.0.1:5000) in a browser.
+2. Open https://sql-project-ym0z.onrender.com  in a browser.
 
 The UI supports title, actor, director, and genre searches, combinations of
 those filters, and personalized recommendations based on the current browser's
