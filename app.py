@@ -187,7 +187,7 @@ def db():
             CREATE TABLE IF NOT EXISTS user_query_history (
                 id VARCHAR(64) ,
                 query_value VARCHAR(255) ,
-                query_type VARCHAR(30)
+                query_type VARCHAR(30),
                 "TimeStamp" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 PRIMARY KEY (id, query_value, query_type)
             );
