@@ -186,8 +186,8 @@ def db():
 register_analytics_routes(app, db)
 
 def record_query_history(cur, query_type, query_value):
-    cur.execute(""" select user_id, query_type, query_value,
-    from user_query_history 
+    cur.execute(""" select user_id, query_type, query_value
+    From user_query_history  
     where user_id = %s, query_type = %s ,  query_value = %s;""",
     (request.args.get("user_id", generate_unique_user_id()),query_type, query_value,))
 
