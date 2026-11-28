@@ -17,8 +17,7 @@ def json_number(value):
     numeric_value = float(value)
     return numeric_value if math.isfinite(numeric_value) else None
 
-# Your Neon connection string
-NEON_URL = "postgresql://neondb_owner:npg_J8CrvlmuSiF0@ep-still-moon-b5ikt14z-pooler.c-7.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+NEON_URL = os.environ["DATABASE_URL"]
 
 
 
@@ -186,9 +185,9 @@ def db():
     with conn.cursor() as cur:
         cur.execute("""
             CREATE TABLE IF NOT EXISTS user_query_history (
-                id VARCHAR(64) NOT NULL,
-                query_value VARCHAR(255) NOT NULL,
-                query_type VARCHAR(30) NOT NULL,
+                id VARCHAR(64) PRIMARY KEY,
+                query_value VARCHAR(255) primary key,
+                query_type VARCHAR(30) primary key,
                 "TimeStamp" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
             );
         """)
@@ -446,7 +445,7 @@ def genreDirector(genre, director):
         JOIN Movie_Directors AS md ON m.movie_id = md.movie_id
         JOIN Directors AS d ON md.director_id = d.director_id
         WHERE LOWER(g.genre_name) = LOWER(%s)
-          AND LOWER(d.director_name) = LOWER(%s)
+          AND LOWER(d.director_name) = LOWER(%s)    
         LIMIT 100;
     """, (genre, director))
 
@@ -564,4 +563,4 @@ def actorGenreDirector(actor,genre,director):
 # RUN APP
 # -----------------------------
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1")
