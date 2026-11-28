@@ -186,14 +186,32 @@ def db():
 register_analytics_routes(app, db)
 
 def record_query_history(cur, query_type, query_value):
-    cur.execute("""
-        INSERT INTO user_query_history (id, query_value, query_type)
-        VALUES (%s, %s, %s);
-    """, (
-        request.args.get("user_id", generate_unique_user_id()),
-        query_value,
-        query_type,
-    ))
+    cur.execute(""" select user_id, query_type, query_value,
+    from user_query_history 
+    where user_id = %s, query_type = %s ,  query_value = %s;""",
+    (request.args.get("user_id", generate_unique_user_id()),query_type, query_value,))
+
+    rows = cur.fetchall()
+
+    if not rows:
+        cur.execute("""
+         INSERT INTO user_query_history (id, query_value, query_type)
+         VALUES (%s, %s, %s);
+         """, (
+            request.args.get("user_id", generate_unique_user_id()),
+            query_value,
+            query_type,
+        ))
+    else:
+        cur.execute("""
+         UPDATE user_query_history
+         SET "TimeStamp" = CURRENT_TIMESTAMP
+         WHERE id = %s AND query_value = %s AND query_type = %s;
+         """, (
+            request.args.get("user_id", generate_unique_user_id()),
+            query_value,
+            query_type,
+        ))
 
 # -----------------------------
 # MOVIE SEARCH
