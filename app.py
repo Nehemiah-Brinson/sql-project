@@ -57,7 +57,7 @@ def fuzzy_correct(query, query_type):
    
 
 def generate_unique_user_id():
-     if request.headers.getlist("X-Forwarded-For"):
+    if request.headers.getlist("X-Forwarded-For"):
         user_id = request.headers.getlist("X-Forwarded-For")[0]
     else:
         user_id = request.remote_addr
