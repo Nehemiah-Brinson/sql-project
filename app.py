@@ -57,21 +57,7 @@ def fuzzy_correct(query, query_type):
    
 
 def generate_unique_user_id():
-    # 1. Get the MAC address (Hardware ID)
-    # uuid.getnode() returns a 48-bit integer representing the MAC address
-    mac = str(uuid.getnode())
-
-    # 2. Get the Computer/Host Name
-    node_name = platform.node()
-
-    # 3. Get the Operating System details
-    os_info = platform.platform()
-
-    # 4. Combine them into a single string fingerprint
-    fingerprint = f"{mac}:{node_name}:{os_info}"
-
-    # 5. Hash the fingerprint using SHA-256 to create a clean, fixed-length ID
-    user_id = hashlib.sha256(fingerprint.encode("utf-8")).hexdigest()
+    user_id = str(uuid.uuid4())
 
     return user_id
 
