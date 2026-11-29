@@ -17,8 +17,7 @@ def json_number(value):
     numeric_value = float(value)
     return numeric_value if math.isfinite(numeric_value) else None
 
-# Your Neon connection string
-NEON_URL = "postgresql://neondb_owner:npg_J8CrvlmuSiF0@ep-still-moon-b5ikt14z-pooler.c-7.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+NEON_URL = os.environ["DATABASE_URL"]
 
 
 
@@ -58,22 +57,10 @@ def fuzzy_correct(query, query_type):
    
 
 def generate_unique_user_id():
-    # 1. Get the MAC address (Hardware ID)
-    # uuid.getnode() returns a 48-bit integer representing the MAC address
-    mac = str(uuid.getnode())
-
-    # 2. Get the Computer/Host Name
-    node_name = platform.node()
-
-    # 3. Get the Operating System details
-    os_info = platform.platform()
-
-    # 4. Combine them into a single string fingerprint
-    fingerprint = f"{mac}:{node_name}:{os_info}"
-
-    # 5. Hash the fingerprint using SHA-256 to create a clean, fixed-length ID
-    user_id = hashlib.sha256(fingerprint.encode("utf-8")).hexdigest()
-
+    if request.headers.getlist("X-Forwarded-For"):
+        user_id = request.headers.getlist("X-Forwarded-For")[0]
+    else:
+        user_id = request.remote_addr
     return user_id
 
 # -----------------------------
@@ -186,10 +173,11 @@ def db():
     with conn.cursor() as cur:
         cur.execute("""
             CREATE TABLE IF NOT EXISTS user_query_history (
-                id VARCHAR(64) NOT NULL,
-                query_value VARCHAR(255) NOT NULL,
-                query_type VARCHAR(30) NOT NULL,
-                "TimeStamp" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+                id VARCHAR(64) ,
+                query_value VARCHAR(255) ,
+                query_type VARCHAR(30),
+                "TimeStamp" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (id, query_value, query_type)
             );
         """)
     conn.commit()
@@ -198,14 +186,13 @@ def db():
 register_analytics_routes(app, db)
 
 def record_query_history(cur, query_type, query_value):
+    user_id = request.args.get("user_id") or generate_unique_user_id()
     cur.execute("""
         INSERT INTO user_query_history (id, query_value, query_type)
-        VALUES (%s, %s, %s);
-    """, (
-        request.args.get("user_id", generate_unique_user_id()),
-        query_value,
-        query_type,
-    ))
+        VALUES (%s, %s, %s)
+        ON CONFLICT (id, query_value, query_type)
+        DO UPDATE SET "TimeStamp" = CURRENT_TIMESTAMP;
+    """, (user_id, query_value, query_type))
 
 # -----------------------------
 # MOVIE SEARCH
@@ -446,7 +433,7 @@ def genreDirector(genre, director):
         JOIN Movie_Directors AS md ON m.movie_id = md.movie_id
         JOIN Directors AS d ON md.director_id = d.director_id
         WHERE LOWER(g.genre_name) = LOWER(%s)
-          AND LOWER(d.director_name) = LOWER(%s)
+          AND LOWER(d.director_name) = LOWER(%s)    
         LIMIT 100;
     """, (genre, director))
 
@@ -564,4 +551,4 @@ def actorGenreDirector(actor,genre,director):
 # RUN APP
 # -----------------------------
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1")

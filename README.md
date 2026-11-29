@@ -38,9 +38,9 @@ SQL-Project/
 pip install -r requirements.txt
 
 ### 2. Create your Neon database
-- Create a Neon project
-- Copy your connection string
-- Paste it into `etl_full.py` and `app.py`
+- Create a Neon project and copy its connection string.
+- Set the connection string as the `DATABASE_URL` environment variable for the
+  web app. Do not put database credentials in source files.
 
 ### 3. Load the IMDb dataset
 
@@ -60,13 +60,28 @@ This loads:
 
 ## ▶️ Run the API
 
-Start Flask:
+Set `DATABASE_URL` in your environment, then start the development server:
 
 python app.py
 
 API will run at:
 
-http://127.0.0.1:5000 (127.0.0.1 in Bing)
+https://sql-project-ym0z.onrender.com
+
+For local development only, set `FLASK_DEBUG=1` to enable Flask debug mode.
+
+## 🚀 Deploy with Gunicorn
+
+The included `Procfile` starts the app with Gunicorn and binds to the hosting
+platform's `PORT`. For a platform such as Render, use:
+
+- Build command: `pip install -r requirements.txt`
+- Start command: `gunicorn --bind 0.0.0.0:$PORT app:app`
+- Environment variable: `DATABASE_URL` set to the Neon connection string
+
+Choose an always-on web-service plan if the host offers plans that sleep when
+idle. The host provides a service URL; add a custom domain in its dashboard and
+configure the DNS records requested by the host.
 
 ---
 
@@ -116,8 +131,7 @@ GET /
 
 The Flask app serves a responsive movie discovery UI at the API root:
 
-1. Start the app with `python app.py`.
-2. Open [http://127.0.0.1:5000](http://127.0.0.1:5000) in a browser.
+2. Open https://sql-project-ym0z.onrender.com  in a browser.
 
 The UI supports title, actor, director, and genre searches, combinations of
 those filters, and personalized recommendations based on the current browser's
