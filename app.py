@@ -52,7 +52,7 @@ def fuzzy_correct(query, query_type):
         key=lambda name: levenshtein_distance(query, name),
     )
     distance = levenshtein_distance(query, closest_match)
-    return closest_match if distance <= 3 else query
+    return closest_match if distance <= 6 else query
     
    
 
